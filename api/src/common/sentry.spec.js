@@ -105,6 +105,19 @@ describe("Test reporting errors to Sentry", () => {
         expect(response.status).toEqual(404);
         expect(events()).toEqual([]);
     });
+    test("it should remove the field values that Elasticsearch errors quote", async () => {
+        const error = new Error(
+            `failed to parse field [location]. Preview of field's value: '${manuscriptText}'`
+        );
+        console.log(error);
+        captureException(error);
+        await flush(2000);
+        const [event] = events();
+        expect(event.exception.values[0].value).toEqual(
+            "failed to parse field [location]. Preview of field's value: [redacted]"
+        );
+        expect(received.join("\n")).not.toContain(manuscriptText);
+    });
     test("it should report the XML service's JSON errors without the document they quote", async () => {
         captureException({
             name: "UnexpectedXSLTError",

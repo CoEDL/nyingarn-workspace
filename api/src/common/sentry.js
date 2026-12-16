@@ -23,8 +23,8 @@ export function initSentry({ service }) {
             // The default mode keeps the process alive, so docker would never restart it
             Sentry.onUnhandledRejectionIntegration({ mode: "strict" }),
         ],
-        beforeBreadcrumb: dropLoggedObjects,
-        beforeSend: redactLoginCode,
+        beforeBreadcrumb: redactLogs,
+        beforeSend: redactEvent,
     });
 }
 
@@ -49,14 +49,25 @@ export function reportRequestErrors(fastify) {
     });
 }
 
-// Logged Elasticsearch errors include the document being indexed
-function dropLoggedObjects(breadcrumb) {
-    if (breadcrumb.category === "console") delete breadcrumb.data;
+// Elasticsearch errors quote the value that failed to index
+function redactFieldValue(message) {
+    return message?.replace(/Preview of field's value[\s\S]*/, "Preview of field's value: [redacted]");
+}
+
+function redactLogs(breadcrumb) {
+    if (breadcrumb.category === "console") {
+        breadcrumb.message = redactFieldValue(breadcrumb.message);
+        // Logged Elasticsearch errors include the document being indexed
+        delete breadcrumb.data;
+    }
     return breadcrumb;
 }
 
-// The login page's URL, sent as the referer, has the one-time code in it
-function redactLoginCode(event) {
+function redactEvent(event) {
+    for (const exception of event.exception?.values ?? []) {
+        exception.value = redactFieldValue(exception.value);
+    }
+    // The login page's URL, sent as the referer, has the one-time code in it
     const headers = event.request?.headers;
     if (headers?.referer) {
         headers.referer = headers.referer.replace(/\/otp\/[^/?#]+/, "/otp/[redacted]");

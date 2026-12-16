@@ -7,6 +7,7 @@ import {
 import { getLogger } from "../common/logger.js";
 import { getStoreHandle } from "../common/getS3Handle.js";
 import { indexItem } from "../common/elastic-index.js";
+import { captureException } from "../common/sentry.js";
 import { getItems } from "../lib/item.js";
 
 // used in migrate backend function
@@ -108,6 +109,7 @@ async function getAdminSetupServiceHandler(req) {
     } catch (error) {
         log.error(`There was an issue importing repository items into the database`);
         console.error(error);
+        captureException(error);
     }
 
     log.info(`Importing the workspace collections`);
@@ -119,6 +121,7 @@ async function getAdminSetupServiceHandler(req) {
     } catch (error) {
         log.error(`There was an issue importing workspace collections into the database`);
         console.error(error);
+        captureException(error);
     }
 
     log.info(`Importing the repository content`);
@@ -130,6 +133,7 @@ async function getAdminSetupServiceHandler(req) {
     } catch (error) {
         log.error(`There was an issue importing repository content into the database`);
         console.error(error);
+        captureException(error);
     }
 }
 async function putAdminConnectUserHandler(req) {
@@ -168,6 +172,7 @@ async function putDepositObjectHandler(req, res) {
             configuration: req.session.configuration,
         });
     } catch (error) {
+        captureException(error, { extra: { type, identifier } });
         return res.badRequest(error.message);
     }
 
@@ -235,6 +240,7 @@ async function indexAllWorkspaceContentHandler(req) {
                 indexed += 1;
             } catch (error) {
                 console.log(`Failed to index workspace item ${item.identifier}:`, error.message);
+                captureException(error, { extra: { identifier: item.identifier } });
             }
         }
         offset += limit;

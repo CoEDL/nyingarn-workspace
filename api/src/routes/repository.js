@@ -7,6 +7,7 @@ import { getStoreHandle } from "../common/getS3Handle.js";
 import { getLogger } from "../common/logger.js";
 import { loadProfile } from "../common/configuration.js";
 import { indexItem } from "../common/elastic-index.js";
+import { captureException } from "../common/sentry.js";
 import { deleteItemFromRepository } from "../lib/admin.js";
 import { listItemResources, getItemResourceLink } from "../lib/item.js";
 import { getRepositoryItems } from "../lib/repository.js";
@@ -120,6 +121,7 @@ export async function getRepositoryLookupLanguageHandler(req) {
         return { matches };
     } catch (error) {
         console.log(error);
+        captureException(error);
     }
     return { matches: [] };
     // return result.hits;
@@ -283,6 +285,7 @@ async function getRepositoryItemMetadataHandler(req, res) {
         if (error.Code === "NoSuchKey") {
             return res.notFound();
         }
+        captureException(error);
         res.badRequest();
     }
 }
@@ -351,6 +354,7 @@ async function getItemResourceDataHandler(req) {
             document = await transformDocument({ document: data[1] });
         } catch (error) {
             console.log(error);
+            captureException(error);
         }
         return { imageUrl: data[0], document };
     } catch (error) {
@@ -426,6 +430,7 @@ async function deleteRepositoryObjectHandler(req, res) {
         });
     } catch (error) {
         log.error(`Unable to remove '${type}:${identifier}' from the repository: ${error.message}`);
+        captureException(error, { extra: { type, identifier } });
         return res.internalServerError(error.message);
     }
 }

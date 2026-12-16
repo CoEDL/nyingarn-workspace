@@ -9,12 +9,7 @@ export async function registerTask({ itemId, status, resource, name, data }) {
     if (!itemId) {
         throw new Error(`'itemId' is required`);
     }
-    try {
-        return (await models.task.create({ itemId, status, resource, name, data })).get();
-    } catch (error) {
-        console.log(error);
-        log.error(`Couldn't update tasks table: ${status}: ${text}`);
-    }
+    return (await models.task.create({ itemId, status, resource, name, data })).get();
 }
 
 export async function submitTask({ rabbit, configuration, item, name, body }) {

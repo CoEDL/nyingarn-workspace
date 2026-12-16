@@ -2,6 +2,7 @@ import { loadProfile } from "../common/configuration.js";
 import { demandAuthenticatedUser } from "../common/middleware.js";
 import { getStoreHandle } from "../common/getS3Handle.js";
 import { indexItem } from "../common/elastic-index.js";
+import { captureException } from "../common/sentry.js";
 import lodashPkg from "lodash";
 const { uniqBy, compact, flattenDeep } = lodashPkg;
 import models from "../models/index.js";
@@ -211,6 +212,7 @@ async function putDescriboROCrate(req) {
     } catch (error) {
         // Don't fail the save if indexing fails — log and continue
         console.log(`Failed to index workspace item ${req.params.identifier}:`, error.message);
+        captureException(error, { extra: { identifier: req.params.identifier } });
     }
 
     return {};

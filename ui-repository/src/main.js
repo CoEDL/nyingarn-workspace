@@ -9,6 +9,7 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import { router, $http } from "./routes";
 import { store } from "./store";
+import { initSentry } from "./sentry";
 import DescriboCrateBuilder from "@describo/crate-builder-component";
 import "./assets/describo-override-styles.css";
 
@@ -19,6 +20,8 @@ import "./assets/describo-override-styles.css";
         store.commit("saveConfiguration", { ...configuration });
 
         const app = createApp(App);
+        const { sentry } = configuration.ui;
+        if (sentry) initSentry({ app, service: "repository-ui", ...sentry });
         app.use(store);
         app.use(router);
         app.use(DescriboCrateBuilder);

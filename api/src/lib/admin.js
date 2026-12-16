@@ -2,6 +2,7 @@ import { listObjects, authorisedUsersFile } from "../common/index.js";
 import { getLogger } from "../common/logger.js";
 import { getS3Handle, getStoreHandle } from "../common/getS3Handle.js";
 import { indexItem, deleteItemFromIndex } from "../common/elastic-index.js";
+import { captureException } from "../common/sentry.js";
 import { lookupItemByIdentifier, linkItemToUser, getItems } from "../lib/item.js";
 import {
     lookupCollectionByIdentifier,
@@ -334,6 +335,7 @@ export async function depositObjectIntoRepository({
         await objectRepository.copy({ batch: resources });
     } catch (error) {
         console.error(error);
+        captureException(error, { extra: { type, identifier } });
     }
 
     // NOTE: Disabled on purpose. If you want to remove the item from the workspace
@@ -357,6 +359,7 @@ export async function depositObjectIntoRepository({
         await setRepositoryItemMetadata({ configuration, item, store: objectRepository });
     } catch (error) {
         console.error(error);
+        captureException(error, { extra: { type, identifier } });
     }
 }
 
@@ -466,6 +469,7 @@ export async function setRepositoryItemMetadata({ configuration, item, store }) 
     } catch (error) {
         console.log(error);
         log.error(`There was an issue depositing '${type}:${identifier}: ${error.message}`);
+        captureException(error, { extra: { type, identifier } });
         item.openAccess = false;
         item.accessNarrative = "Error depositing item. Automatically set to restricted.";
         item.accessControlList = [];

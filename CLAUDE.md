@@ -56,6 +56,7 @@ nginx (edge)
 - **Uploads:** TUS resumable upload protocol via `@paradisec-platform/fastify-tus-s3-plugin` (API) and Uppy (UI).
 - **Real-time:** Socket.IO for WebSocket communication between API and UIs.
 - **Email:** Nodemailer over SMTP (`api/src/common/email.js`), configured under `api.smtp`. MJML templates in `api/src/common/email-templates/` are compiled at startup. Dev mail lands in Mailpit.
+- **Error reporting:** Sentry in all four services, one project, told apart by the `service` tag. `SENTRY_DSN` turns it on; the UIs get it from `/api/configuration`. Handlers that catch an error and carry on must call `captureException` (`api/src/common/sentry.js`). Never send transcriptions or metadata: request bodies, local variables, query values and component props are switched off.
 - **Shared code:** The tasks service mounts and imports directly from `/srv/api/src/` (Sequelize models, common utilities).
 - **State management:** Vuex 4 in both frontends.
 

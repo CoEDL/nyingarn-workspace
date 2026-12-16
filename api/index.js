@@ -4,6 +4,12 @@ import models from "./src/models/index.js";
 import { demandAuthenticatedUser } from "./src/common/middleware.js";
 import { loadConfiguration } from "./src/common/configuration.js";
 import { log } from "./src/common/logger.js";
+import {
+    captureException,
+    flush,
+    initSentry,
+    reportRequestErrors,
+} from "./src/common/sentry.js";
 import { setupRoutes as setupBaseRoutes } from "./src/routes/base.js";
 import { setupRoutes as setupAdminRoutes } from "./src/routes/admin.js";
 import { setupRoutes as setupAuthRoutes } from "./src/routes/auth.js";
@@ -25,6 +31,8 @@ import cors from "@fastify/cors";
 import fastifySensible from "@fastify/sensible";
 import fastifyIO from "fastify-socket.io";
 import fastifyTusS3Plugin from "@paradisec-platform/fastify-tus-s3-plugin";
+
+initSentry({ service: "api" });
 
 const envToLogger = {
     development: {
@@ -84,6 +92,7 @@ async function main() {
             "tus-extension",
         ],
     });
+    reportRequestErrors(fastify);
     fastify.register(fastifySensible);
     fastify.register(fastifyIO);
     fastify.register(fastifyCompress);
@@ -132,9 +141,11 @@ async function main() {
     fastify.register(setupPublishRoutes);
     fastify.register(setupRepositoryRoutes);
 
-    fastify.listen({ port: 8080, host: "0.0.0.0" }, function (err, address) {
+    fastify.listen({ port: 8080, host: "0.0.0.0" }, async function (err, address) {
         if (err) {
             fastify.log.error(err);
+            captureException(err);
+            await flush(2000);
             process.exit(1);
         }
     });

@@ -95,4 +95,4 @@ docker compose exec workspace-api npm run load:datapacks
 
 ## Variables reference
 
-See `env.example` for the full list. `env` holds secrets and `DOMAIN` only; administrators, SMTP host and addresses, the AWS region and the Mapbox token are set in `configuration/prod.json`.
+See `env.example` for the full list. `env` holds secrets, `DOMAIN` and the Sentry DSN only; administrators, SMTP host and addresses, the AWS region and the Mapbox token are set in `configuration/prod.json`.

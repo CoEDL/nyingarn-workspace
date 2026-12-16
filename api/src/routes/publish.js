@@ -14,6 +14,7 @@ import { ROCrate } from "ro-crate";
 import { registerAllFiles, getContext } from "../lib/crate-tools.js";
 import { Mailer } from "../common/email.js";
 import { log } from "../common/logger.js";
+import { captureException } from "../common/sentry.js";
 import models from "../models/index.js";
 
 export function setupRoutes(fastify, options, done) {
@@ -93,6 +94,7 @@ async function postPublishCollectionHandler(req, res) {
         await notifyAwaitingReview({ configuration: req.session.configuration });
     } catch (error) {
         console.log(error);
+        captureException(error, { extra: { identifier: req.params.identifier } });
     }
 }
 
@@ -125,6 +127,7 @@ async function postPublishItemHandler(req, res) {
         });
     } catch (error) {
         console.log(error);
+        captureException(error, { extra: { identifier: req.params.identifier } });
     }
 
     // reset the properties first
@@ -193,6 +196,7 @@ async function postPublishItemHandler(req, res) {
         await notifyAwaitingReview({ configuration: req.session.configuration });
     } catch (error) {
         console.log(error);
+        captureException(error, { extra: { identifier: req.params.identifier } });
     }
 }
 

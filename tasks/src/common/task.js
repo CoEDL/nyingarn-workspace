@@ -8,15 +8,10 @@ export async function updateTask({ taskId, status, text, data }) {
     if (!taskId) {
         throw new Error(`'taskId' is required`);
     }
-    try {
-        let task = await models.task.findOne({ where: { id: taskId } });
-        task.status = status;
-        task.data = data;
-        await task.save();
-    } catch (error) {
-        console.log(error);
-        log.error(`Couldn't update tasks table: ${taskId}: ${status}`);
-    }
+    let task = await models.task.findOne({ where: { id: taskId } });
+    task.status = status;
+    task.data = data;
+    await task.save();
 }
 
 export async function deleteTask({ taskId }) {

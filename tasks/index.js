@@ -2,6 +2,9 @@ import rabbit from "foo-foo-mq";
 import { loadConfiguration } from "/srv/api/src/common/configuration.js";
 import { setupHandlers } from "./src/routing.js";
 import models from "/srv/api/src/models/index.js";
+import { initSentry } from "/srv/api/src/common/sentry.js";
+
+initSentry({ service: "worker" });
 setupHandlers({ rabbit });
 
 main();

@@ -10,11 +10,11 @@ docker compose up
 
 Dev runs with no setup. To use Textract OCR, put `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in a git-ignored `.env` (see `.env.example`). Log in as `admin@example.com` and read the code in Mailpit.
 
-- Workspace UI: http://localhost:9000
-- Repository UI: http://localhost:9001
-- API: http://localhost:9000/api/ (proxied by nginx, not published directly)
-- RabbitMQ management: http://localhost:15672
-- Mailpit (catches all outgoing email in dev): http://localhost:8025
+- Workspace UI: <http://localhost:9000>
+- Repository UI: <http://localhost:9001>
+- API: <http://localhost:9000/api/> (proxied by nginx, not published directly)
+- RabbitMQ management: <http://localhost:15672>
+- Mailpit (catches all outgoing email in dev): <http://localhost:8025>
 
 Only the browser-facing ports above are published on the host. Elasticsearch, the S3 gateway, RabbitMQ AMQP, SMTP and the xml-processor are reachable from other containers by service name only. Local credentials can be overridden through a git-ignored `.env` file; see `.env.example`.
 
@@ -35,7 +35,7 @@ nginx (edge)
 ### Services
 
 | Service | Tech | Port | Purpose |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **api** | Fastify 4, Sequelize 6, Babel | 8080 | REST API, auth, TUS uploads, WebSocket |
 | **ui** | Vue 3, Element Plus, Vite 5, Tailwind | via nginx:9000 | Workspace frontend (digitisation) |
 | **ui-repository** | Vue 3, Element Plus, Vite 5, Mapbox GL | via nginx:9001 | Public repository frontend |
@@ -64,7 +64,7 @@ nginx (edge)
 All run inside Docker containers (or `docker compose exec <service>`):
 
 | Command | api | tasks | ui | ui-repository |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `npm run develop` | Start dev server | Start worker | Start Vite dev | Start Vite dev |
 | `npm test` | Jest | Jest | — | — |
 | `npm run build` | — | — | Vite build | Vite build |
@@ -120,3 +120,10 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 ### Domain docs
 
 Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Future TODOs
+
+We plan to eventually rewrite this repository to use Oni and arocapi. Tools worth evaluating then:
+
+- **Varians**: open-source XML editor for scholarly digital editions, with autocompletion, RNG schemas, Schematron and XSLT (including the official TEI stylesheets). Its companion, Varians-Synchro, aligns images of different manuscript witnesses using PAGE or ALTO segmentation. Both are on GitHub.
+- **Open Processing Model (OPM)**: command-line tool that generates static websites, EPUB, Word and PDF from TEI, JATS or DocBook, with no backend. Install with `pip install open-processing-model`. Examples: <https://opm.e-editiones.org/>

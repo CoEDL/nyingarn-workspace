@@ -17,6 +17,8 @@ export function initSentry({ service }) {
             ...defaults.filter(({ name }) => name !== "Fastify"),
             // The default mode keeps the process alive, so docker would never restart it
             Sentry.onUnhandledRejectionIntegration({ mode: "strict" }),
+            // Receives the UIs' reports, which ad blockers would stop going straight to Sentry
+            Sentry.serveTunnelIntegration(),
         ],
     });
 }

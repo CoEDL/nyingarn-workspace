@@ -15,10 +15,12 @@ describe("Test reporting errors to Sentry", () => {
     let fastify;
     let address;
     let received = [];
+    let forwardedFor;
 
     beforeAll(async () => {
         sentry = http.createServer((req, res) => {
             const chunks = [];
+            forwardedFor = req.headers["x-forwarded-for"];
             req.on("data", (chunk) => chunks.push(chunk));
             req.on("end", () => {
                 let body = Buffer.concat(chunks);
@@ -101,6 +103,19 @@ describe("Test reporting errors to Sentry", () => {
         const response = await post("/not-found");
         expect(response.status).toEqual(404);
         expect(events()).toEqual([]);
+    });
+    test("it should pass on the UIs' reports with the visitor's address", async () => {
+        const dsn = process.env.SENTRY_DSN;
+        const response = await fetch(`${address}${Sentry.getTunnelPath(dsn)}`, {
+            method: "POST",
+            headers: { "x-forwarded-for": "203.0.113.7" },
+            body: [{ dsn }, { type: "event" }, { exception: { values: [{ value: "In the browser" }] } }]
+                .map((line) => JSON.stringify(line))
+                .join("\n"),
+        });
+        expect(response.status).toEqual(200);
+        expect(events().map((e) => e.exception.values[0].value)).toEqual(["In the browser"]);
+        expect(forwardedFor).toEqual("203.0.113.7");
     });
     test("it should report the XML service's JSON errors with their details", async () => {
         captureException({

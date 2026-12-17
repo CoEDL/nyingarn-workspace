@@ -444,12 +444,7 @@ export async function saveItemTranscription({ identifier, resource, document }) 
         throw new Error(`Item with identifier '${identifier}' does not exist in the store`);
     }
     let file = `${resource}.tei.xml`;
-    try {
-        await putItemResource({ identifier, resource: file, content: document });
-    } catch (error) {
-        log.error(`Error saving transcription: ${error.message}`);
-        return res.internalServerError();
-    }
+    await putItemResource({ identifier, resource: file, content: document });
 
     let statusFile = await store.getJSON({ target: resourceStatusFile });
     statusFile = await updateResourceStatus({ identifier, resource, statusFile });

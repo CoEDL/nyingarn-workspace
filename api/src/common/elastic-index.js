@@ -5,6 +5,7 @@ import fsExtraPkg from "fs-extra";
 const { createReadStream } = fsExtraPkg;
 import { Client } from "@elastic/elasticsearch";
 import { log } from "./logger.js";
+import { captureException } from "./sentry.js";
 import { ROCrate } from "ro-crate";
 // import { FormData, File, Blob } from "formdata-node";
 // import { Buffer } from "node:buffer";
@@ -267,6 +268,7 @@ export async function extractText({ configuration, content }) {
         }
     } catch (error) {
         console.log(error);
+        captureException(error);
         // throw await expandError(error); // expand the error using the error-definitions file, and throw the expanded error
     }
 }

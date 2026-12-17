@@ -1,6 +1,7 @@
 import { getLogger, logEvent } from "../common/logger.js";
 import { findUserOrCreateAdministrator } from "../lib/user.js";
 import { createSession } from "../lib/session.js";
+import { captureException } from "../common/sentry.js";
 import crypto from "crypto";
 import models from "../models/index.js";
 import { Mailer } from "../common/email.js";
@@ -47,9 +48,11 @@ export async function postEmailLoginRouteHandler(req, res) {
         });
         if (response.rejected?.length) {
             log.error(`Login email to ${req.body.email} was rejected by the SMTP server`);
+            captureException(new Error("The SMTP server rejected a login email"));
             return res.internalServerError();
         }
     } catch (error) {
+        captureException(error);
         log.error(`Unable to send login email to ${req.body.email}: ${error.message}`);
         return res.internalServerError();
     }

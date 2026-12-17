@@ -3,6 +3,7 @@ import { logEvent, getLogger } from "../common/logger.js";
 import { resourceStatusFile } from "../common/index.js";
 import { demandAuthenticatedUser, requireItemAccess } from "../common/middleware.js";
 import { getStoreHandle } from "../common/getS3Handle.js";
+import { captureException } from "../common/sentry.js";
 import lodashPkg from "lodash";
 const { groupBy, isEmpty } = lodashPkg;
 import {
@@ -167,6 +168,7 @@ async function putItemInviteUserHandler(req, res) {
         });
         return {};
     } catch (error) {
+        captureException(error);
         return res.internalServerError();
     }
 }
@@ -177,6 +179,7 @@ async function putItemDetachUserHandler(req, res) {
         await req.session.item.removeUser([user]);
         return {};
     } catch (error) {
+        captureException(error);
         return res.internalServerError();
     }
 }
@@ -208,6 +211,7 @@ async function deleteItemHandler(req, res) {
         });
     } catch (error) {
         log.error(`Error deleting item with id: '${req.params.identifier}'`);
+        captureException(error);
         return res.internalServerError();
     }
     return {};
@@ -309,6 +313,7 @@ async function deleteItemResourceHandler(req, res) {
         return {};
     } catch (error) {
         log.error(`Error deleting item resource: '${identifier}/${resource}'`);
+        captureException(error);
         return res.internalServerError();
     }
 }

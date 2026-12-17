@@ -1,5 +1,6 @@
 import { demandAdministrator, demandAuthenticatedUser } from "../common/middleware.js";
 import { logEvent } from "../common/logger.js";
+import { captureException } from "../common/sentry.js";
 import {
     getUser,
     getUsers,
@@ -62,6 +63,7 @@ async function putUsersUploadCapabilityRouteHandler(req, res) {
             text: `User accepted terms and conditions of use. Enabling upload capability.`,
         });
     } catch (error) {
+        captureException(error);
         logEvent({
             level: "error",
             owner: req.session.user.email,
@@ -94,6 +96,7 @@ async function postInviteUsersRouteHandler(req, res) {
         });
         return {};
     } catch (error) {
+        captureException(error);
         logEvent({
             level: "error",
             owner: req.session.user.email,
@@ -116,13 +119,14 @@ async function putUserToggleCapabilityRouteHandler(req, res) {
         });
         return {};
     } catch (error) {
+        captureException(error);
         console.log(error.message);
         logEvent({
             level: "error",
             owner: req.session.user.email,
             text: error.message,
         });
-        return res.InternalServerError(error.message);
+        return res.internalServerError(error.message);
     }
 }
 
@@ -136,11 +140,12 @@ async function deleteUserRouteHandler(req, res, next) {
         });
         return {};
     } catch (error) {
+        captureException(error);
         logEvent({
             level: "error",
             owner: req.session.user.email,
             text: error.message,
         });
-        return res.InternalServerError();
+        return res.internalServerError();
     }
 }

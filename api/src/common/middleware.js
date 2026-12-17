@@ -1,6 +1,7 @@
 import { getLogger } from "./logger.js";
 import { getUser } from "../lib/user.js";
 import { verifyToken } from "./jwt.js";
+import { setUser } from "./sentry.js";
 import { lookupItemByIdentifier } from "../lib/item.js";
 import { lookupCollectionByIdentifier } from "../lib/collection.js";
 const log = getLogger();
@@ -19,6 +20,7 @@ export async function demandAuthenticatedUser(req, res) {
             return res.unauthorized();
         }
         req.session.user = user;
+        setUser({ id: user.id, email: user.email });
     } catch (error) {
         return res.unauthorized();
     }

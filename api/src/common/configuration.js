@@ -35,6 +35,10 @@ export async function loadConfiguration() {
         throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
     }
 
+    if (process.env.SENTRY_DSN) {
+        configuration.ui.sentry = { dsn: process.env.SENTRY_DSN, environment };
+    }
+
     return configuration;
 }
 

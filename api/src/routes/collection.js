@@ -1,6 +1,7 @@
 import models from "../models/index.js";
 import { logEvent, getLogger } from "../common/logger.js";
 import { getStoreHandle } from "../common/getS3Handle.js";
+import { captureException } from "../common/sentry.js";
 import { requireCollectionAccess, demandAuthenticatedUser } from "../common/middleware.js";
 import lodashPkg from "lodash";
 const { groupBy } = lodashPkg;
@@ -133,6 +134,7 @@ async function putCollectionInviteUserHandler(req, res) {
             text: `User '${req.session.user.email}' invited '${user.email}' to '${req.session.collection.identifier}'`,
         });
     } catch (error) {
+        captureException(error);
         return res.internalServerError();
     }
 
@@ -150,6 +152,7 @@ async function putCollectionDetachUserHandler(req, res) {
         await req.session.collection.removeUser([user]);
         return {};
     } catch (error) {
+        captureException(error);
         return res.internalServerError();
     }
 }
@@ -159,6 +162,7 @@ async function putCollectionToggleVisibility(req, res) {
         await toggleCollectionVisibility({ collectionId: req.session.collection.id });
         return {};
     } catch (error) {
+        captureException(error);
         return res.internalServerError();
     }
 }
@@ -191,6 +195,7 @@ async function deleteCollectionHandler(req, res) {
         return {};
     } catch (error) {
         log.error(`Error deleting collection with id: '${req.session.collection.identifier}'`);
+        captureException(error);
         return res.internalServerError();
     }
 }

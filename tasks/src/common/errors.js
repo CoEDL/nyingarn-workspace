@@ -2,6 +2,20 @@ import fsExtraPkg from "fs-extra";
 const { readJSON } = fsExtraPkg;
 import errorDefinitions from "/srv/configuration/error-definitions.json" with { type: "json" };
 
+// Problems with the uploaded document, which the user is shown and can fix
+const documentErrors = [
+    "CharacterEncodingError",
+    "NoPagesWithSuitableIdentifiers",
+    "UnpaginatedDocument",
+    "DuplicatePageIdentifiers",
+    "MalformedXMLFile",
+    "SchemaValidationFailed",
+];
+
+export function isDocumentError(error) {
+    return documentErrors.includes(error.name);
+}
+
 export function expandError(error) {
     /*
 

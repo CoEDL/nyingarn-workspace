@@ -37,6 +37,7 @@
         "@fastify/one-line-logger": "^1.2.0",
         "@fastify/sensible": "^5.5.0",
         "@paradisec-platform/fastify-tus-s3-plugin": "^1.0.0",
+        "@sentry/node": "^11.27.0",
         "cross-fetch": "^4.0.0",
         "date-fns": "^2.30.0",
         "elastic-builder": "^2.23.0",

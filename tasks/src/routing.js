@@ -17,7 +17,9 @@ import { updateResourceStatus } from "/srv/api/src/lib/item.js";
 import { resourceStatusFile } from "/srv/api/src/common/index.js";
 import { getStoreHandle } from "/srv/api/src/common/getS3Handle.js";
 import { log } from "/srv/api/src/common/logger.js";
+import { captureException } from "/srv/api/src/common/sentry.js";
 import { updateTask, deleteTask } from "./common/task.js";
+import { isDocumentError } from "./common/errors.js";
 import lodashPkg from "lodash";
 const { isEmpty } = lodashPkg;
 
@@ -104,6 +106,12 @@ export async function runTask(msg) {
     } catch (error) {
         log.error(`runTask ERROR: Task in ${directory}: ${error.message}`);
         console.log(error);
+        if (!isDocumentError(error)) {
+            captureException(error, {
+                tags: { task: task?.name },
+                extra: { identifier, resource },
+            });
+        }
         try {
             await cleanupAfterFailure({ directory, identifier });
             if (task.id) {
@@ -124,6 +132,7 @@ export async function runTask(msg) {
             }
         } catch (error) {
             console.log(error);
+            captureException(error, { tags: { task: task?.name } });
         }
     }
     msg.ack();

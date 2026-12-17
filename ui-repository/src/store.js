@@ -21,6 +21,7 @@ import { cloneDeep } from "lodash";
 // Vue.use(Vuex);
 
 import { createStore } from "vuex";
+import { setUser } from "./sentry";
 
 const mutations = {
     reset: (state) => {
@@ -31,6 +32,7 @@ const mutations = {
     },
     setUserData(state, payload) {
         state.user = { ...payload };
+        setUser(payload.id ? { id: payload.id, email: payload.email } : null);
     },
 };
 

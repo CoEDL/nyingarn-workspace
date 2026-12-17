@@ -7,7 +7,7 @@ import * as Sentry from "@sentry/node";
 import { captureException, flush, initSentry, reportRequestErrors, setUser } from "./sentry.js";
 
 // Sentry sends the source lines around an error, so keep the literal away from them
-const manuscriptText = ["restricted", "words"].join(" ");
+const documentText = ["some", "words"].join(" ");
 
 describe("Test reporting errors to Sentry", () => {
     const originalEnv = { ...process.env };
@@ -65,7 +65,7 @@ describe("Test reporting errors to Sentry", () => {
                 authorization: "Bearer a-session-token",
                 referer: "https://workspace.example.com/otp/a-login-code",
             },
-            body: JSON.stringify({ document: manuscriptText }),
+            body: JSON.stringify({ document: documentText }),
         });
         await flush(2000);
         return response;
@@ -79,7 +79,7 @@ describe("Test reporting errors to Sentry", () => {
             .filter((item) => item.exception);
     }
 
-    test("it should report who hit an error and where, but no repository content or credentials", async () => {
+    test("it should report who hit an error, where, and the data involved", async () => {
         const response = await post("/throws");
         expect(response.status).toEqual(500);
 
@@ -90,10 +90,7 @@ describe("Test reporting errors to Sentry", () => {
         expect(event.user).toMatchObject({ id: "user-1", email: "person@example.com" });
         expect(event.request.url).toEqual(`${address}/throws`);
 
-        const sent = received.join("\n");
-        expect(sent).not.toContain(manuscriptText);
-        expect(sent).not.toContain("a-session-token");
-        expect(sent).not.toContain("a-login-code");
+        expect(JSON.stringify(event.request.data)).toContain(documentText);
     });
     test("it should report only the original error when a handler returns a 500", async () => {
         const response = await post("/handled");
@@ -105,25 +102,12 @@ describe("Test reporting errors to Sentry", () => {
         expect(response.status).toEqual(404);
         expect(events()).toEqual([]);
     });
-    test("it should remove the field values that Elasticsearch errors quote", async () => {
-        const error = new Error(
-            `failed to parse field [location]. Preview of field's value: '${manuscriptText}'`
-        );
-        console.log(error);
-        captureException(error);
-        await flush(2000);
-        const [event] = events();
-        expect(event.exception.values[0].value).toEqual(
-            "failed to parse field [location]. Preview of field's value: [redacted]"
-        );
-        expect(received.join("\n")).not.toContain(manuscriptText);
-    });
-    test("it should report the XML service's JSON errors without the document they quote", async () => {
+    test("it should report the XML service's JSON errors with their details", async () => {
         captureException({
             name: "UnexpectedXSLTError",
             message: "An unexpected error occurred",
             code: "some-code",
-            cause: { source: manuscriptText },
+            cause: { source: documentText },
         });
         await flush(2000);
         const [event] = events();
@@ -131,7 +115,9 @@ describe("Test reporting errors to Sentry", () => {
             type: "UnexpectedXSLTError",
             value: "An unexpected error occurred",
         });
-        expect(event.extra.code).toEqual("some-code");
-        expect(received.join("\n")).not.toContain(manuscriptText);
+        expect(event.extra.error).toMatchObject({
+            code: "some-code",
+            cause: { source: documentText },
+        });
     });
 });

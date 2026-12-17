@@ -5,6 +5,9 @@ ENV CATALINA_HOME=/usr/local/tomcat
 ENV PATH=$CATALINA_HOME/bin:$PATH
 COPY --from=tomcat /usr/local/tomcat /usr/local/tomcat
 WORKDIR /usr/local/tomcat
+# Each page of a document is sent as a part, and Tomcat allows 50 by default
+RUN sed -i 's/maxParameterCount="1000"/maxParameterCount="-1" maxPartCount="-1"/' conf/server.xml \
+    && grep -q 'maxPartCount="-1"' conf/server.xml
 EXPOSE 8080
 
 COPY xml /srv/xml

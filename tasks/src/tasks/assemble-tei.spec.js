@@ -2,7 +2,7 @@ import { assembleTeiDocument } from "./assemble-tei.js";
 import { __processTeiTranscriptionXMLProcessor } from "./transcription-processing";
 import { validateWithSchematron, makeScratchCopy } from "./testing";
 import path from "path";
-import { ensureDir, copy, remove, writeFile, writeJSON, readdir } from "fs-extra";
+import { ensureDir, copy, remove, writeFile, writeJSON, readFile, readdir } from "fs-extra";
 
 describe(`Test assembling a TEI file from the stub files`, () => {
     it(`Should be able to assemble a simple TEI file from the stub files`, async () => {
@@ -26,6 +26,25 @@ describe(`Test assembling a TEI file from the stub files`, () => {
         //await remove(directory);
         // await store.deleteItem({ prefix: store.getItemPath() });
     });
+
+    it(`Should be able to assemble a document with more pages than Tomcat's default limits`, async () => {
+        const identifier = "long";
+        const directory = "/tmp/long";
+        const pages = 1100;
+        await ensureDir(directory);
+        for (let i = 1; i <= pages; i++) {
+            const page = `${i}`.padStart(4, "0");
+            await writeFile(
+                path.join(directory, `${identifier}-${page}.tei.xml`),
+                sampleDocument(identifier, page)
+            );
+        }
+        await writeJSON(path.join(directory, "ro-crate-metadata.json"), roCrateFile());
+        await assembleTeiDocument({ identifier, directory });
+        const tei = await readFile(path.join(directory, `${identifier}-tei-complete.xml`), "utf8");
+        expect(tei.match(/<pb /g).length).toEqual(pages);
+        await remove(directory);
+    }, 60000);
 
     it(`Should be able to assemble a complex TEI file from the stub files`, async () => {
         // copy test data to a scratch folder

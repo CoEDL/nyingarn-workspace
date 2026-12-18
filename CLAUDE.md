@@ -99,6 +99,12 @@ Route modules in `api/src/routes/`: `admin`, `auth`, `base`, `collection`, `data
 
 This script runs `npm version` in api/, tasks/, ui/, ui-repository/, commits, tags, and pushes. The tag push triggers `.github/workflows/release.yml` which builds and publishes Docker images to `ghcr.io/coedl/`.
 
+## Deploying
+
+- The release workflow builds every image with `--pull` and pushes `:latest` and `:<tag>`. The api and tasks images use the floating `node:lts-slim`, so a Node security fix needs only a rebuild: `gh run rerun <run-id>` on the last release run.
+- Deploy: `production/deploy.sh --pull` (images only) or `production/deploy.sh` (config too), over SSH to `vm.nyingarn.net:/srv/docker`. See `production/README.md`.
+- Check: `ssh vm.nyingarn.net 'cd /srv/docker && docker compose exec -T workspace-api node -v'`.
+
 ## Testing
 
 ```bash
